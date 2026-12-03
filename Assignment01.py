@@ -1,274 +1,211 @@
 
-using System;
+class DeliveryAddress:
+    def __init__(self, city, street, building_number):
+        self.City = city
+        self.Street = street
+        self.BuildingNumber = building_number
 
-class DeliveryAddress
-{
-    public string City { get; set; }
-    public string Street { get; set; }
-    public int BuildingNumber { get; set; }
+    # Copy Constructor Equivalent
+    @classmethod
+    def copy_address(cls, other):
+        if other is None:
+            raise ValueError("Address cannot be None.")
 
-    // Main Constructor
-    public DeliveryAddress(string city, string street, int buildingNumber)
-    {
-        City = city;
-        Street = street;
-        BuildingNumber = buildingNumber;
-    }
+        return cls(other.City, other.Street, other.BuildingNumber)
 
-    // Copy Constructor
-    public DeliveryAddress(DeliveryAddress other)
-    {
-        if (other == null)
-            throw new ArgumentNullException(nameof(other));
+    # Get Full Address
+    def GetFullAddress(self):
+        return f"{self.BuildingNumber} {self.Street}, {self.City}"
 
-        City = other.City;
-        Street = other.Street;
-        BuildingNumber = other.BuildingNumber;
-    }
 
-    // Get Full Address
-    public string GetFullAddress()
-    {
-        return $"{BuildingNumber} {Street}, {City}";
-    }
-}
+class Shipment:
+    def __init__(self, tracking_code, description,
+                 weight, delivery_fee, destination):
 
-class Shipment
-{
-    private string trackingCode;
-    private string description;
-    private double weight;
-    private double deliveryFee;
+        if not tracking_code or not tracking_code.strip():
+            raise ValueError("Tracking code cannot be empty.")
 
-    // TrackingCode: Read Only
-    public string TrackingCode
-    {
-        get { return trackingCode; }
-    }
+        if destination is None:
+            raise ValueError("Destination cannot be None.")
 
-    // Description: Read / Write with Validation
-    public string Description
-    {
-        get { return description; }
-        set
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-                description = value;
-            else
-                throw new ArgumentException("Description cannot be empty.");
-        }
-    }
+        self.__tracking_code = tracking_code
+        self.Description = description
+        self.Weight = weight
+        self.__delivery_fee = 0
+        self.DeliveryFee = delivery_fee
+        self.Destination = destination
 
-    // Weight: Read / Write with Validation
-    public double Weight
-    {
-        get { return weight; }
-        set
-        {
-            if (value > 0)
-                weight = value;
-            else
-                throw new ArgumentException("Weight must be greater than zero.");
-        }
-    }
+    # TrackingCode: Read Only
+    @property
+    def TrackingCode(self):
+        return self.__tracking_code
 
-    // DeliveryFee: Public Getter, Private Setter
-    public double DeliveryFee
-    {
-        get { return deliveryFee; }
-        private set
-        {
-            if (value > 0)
-                deliveryFee = value;
-            else
-                throw new ArgumentException("Delivery fee must be greater than zero.");
-        }
-    }
+    # Description: Read / Write with Validation
+    @property
+    def Description(self):
+        return self.__description
 
-    // Destination
-    public DeliveryAddress Destination { get; set; }
+    @Description.setter
+    def Description(self, value):
+        if isinstance(value, str) and value.strip():
+            self.__description = value
+        else:
+            raise ValueError("Description cannot be empty.")
 
-    // Calculated Property
-    public double EstimatedCost
-    {
-        get { return DeliveryFee + (Weight * 5); }
-    }
+    # Weight: Read / Write with Validation
+    @property
+    def Weight(self):
+        return self.__weight
 
-    // Constructor
-    public Shipment(string trackingCode, string description,
-                    double weight, double deliveryFee,
-                    DeliveryAddress destination)
-    {
-        if (string.IsNullOrWhiteSpace(trackingCode))
-            throw new ArgumentException("Tracking code cannot be empty.");
+    @Weight.setter
+    def Weight(self, value):
+        if value > 0:
+            self.__weight = value
+        else:
+            raise ValueError("Weight must be greater than zero.")
 
-        if (destination == null)
-            throw new ArgumentNullException(nameof(destination));
+    # DeliveryFee: Public Getter, Private Setter
+    @property
+    def DeliveryFee(self):
+        return self.__delivery_fee
 
-        this.trackingCode = trackingCode;
-        Description = description;
-        Weight = weight;
-        DeliveryFee = deliveryFee;
-        Destination = destination;
-    }
+    @DeliveryFee.setter
+    def DeliveryFee(self, value):
+        if value > 0:
+            self.__delivery_fee = value
+        else:
+            raise ValueError("Delivery fee must be greater than zero.")
 
-    // Update Delivery Fee
-    public void UpdateDeliveryFee(double newFee)
-    {
-        if (newFee > 0)
-            DeliveryFee = newFee;
-    }
+    # Destination
+    @property
+    def Destination(self):
+        return self.__destination
 
-    // Print Shipment Information
-    public void PrintShipment()
-    {
-        Console.WriteLine("--- Tracking Code: " + TrackingCode);
-        Console.WriteLine("Description: " + Description);
-        Console.WriteLine("Weight: " + Weight + " KG");
-        Console.WriteLine("Delivery Fee: " + DeliveryFee + " EGP");
-        Console.WriteLine("Destination: " + Destination.GetFullAddress());
-        Console.WriteLine("Estimated Cost: " + EstimatedCost + " EGP");
-    }
-}
+    @Destination.setter
+    def Destination(self, value):
+        if value is not None:
+            self.__destination = value
+        else:
+            raise ValueError("Destination cannot be None.")
 
-class DeliveryCenter
-{
-    private Shipment[] shipments = new Shipment[10];
+    # Calculated Property
+    @property
+    def EstimatedCost(self):
+        return self.DeliveryFee + (self.Weight * 5)
 
-    // Indexer
-    public Shipment this[int index]
-    {
-        get
-        {
-            if (index >= 0 && index < shipments.Length)
-                return shipments[index];
+    # Update Delivery Fee
+    def UpdateDeliveryFee(self, new_fee):
+        if new_fee > 0:
+            self.__delivery_fee = new_fee
 
-            return null;
-        }
+    # Print Shipment Information
+    def PrintShipment(self):
+        print("--- Tracking Code:", self.TrackingCode)
+        print("Description:", self.Description)
+        print("Weight:", self.Weight, "KG")
+        print("Delivery Fee:", self.DeliveryFee, "EGP")
+        print("Destination:", self.Destination.GetFullAddress())
+        print("Estimated Cost:", self.EstimatedCost, "EGP")
 
-        set
-        {
-            if (index >= 0 && index < shipments.Length)
-                shipments[index] = value;
-        }
-    }
 
-    // Add Shipment
-    public bool AddShipment(Shipment shipment)
-    {
-        if (shipment == null)
-            return false;
+class DeliveryCenter:
+    def __init__(self):
+        self.__shipments = [None] * 10
 
-        for (int i = 0; i < shipments.Length; i++)
-        {
-            if (shipments[i] == null)
-            {
-                shipments[i] = shipment;
-                return true;
-            }
-        }
+    # Indexer Equivalent
+    def __getitem__(self, index):
+        if 0 <= index < len(self.__shipments):
+            return self.__shipments[index]
 
-        return false;
-    }
-}
+        return None
 
-class Program
-{
-    static void Main(string[] args)
-    {
-        DeliveryCenter center = new DeliveryCenter();
+    def __setitem__(self, index, value):
+        if 0 <= index < len(self.__shipments):
+            self.__shipments[index] = value
 
-        // Read Three Shipments
-        for (int i = 0; i < 3; i++)
-        {
-            Console.WriteLine("\nEnter Shipment " + (i + 1) + " Data");
+    # Add Shipment
+    def AddShipment(self, shipment):
+        if shipment is None:
+            return False
 
-            Console.Write("Tracking Code: ");
-            string code = Console.ReadLine();
+        for i in range(len(self.__shipments)):
+            if self.__shipments[i] is None:
+                self.__shipments[i] = shipment
+                return True
 
-            Console.Write("Description: ");
-            string description = Console.ReadLine();
+        return False
 
-            Console.Write("Weight: ");
-            double weight = Convert.ToDouble(Console.ReadLine());
 
-            Console.Write("Delivery Fee: ");
-            double fee = Convert.ToDouble(Console.ReadLine());
+def main():
+    center = DeliveryCenter()
 
-            Console.Write("City: ");
-            string city = Console.ReadLine();
+    # Read Three Shipments
+    for i in range(3):
+        print(f"\nEnter Shipment {i + 1} Data")
 
-            Console.Write("Street: ");
-            string street = Console.ReadLine();
+        code = input("Tracking Code: ")
+        description = input("Description: ")
 
-            Console.Write("Building Number: ");
-            int building = Convert.ToInt32(Console.ReadLine());
+        weight = float(input("Weight: "))
+        fee = float(input("Delivery Fee: "))
 
-            DeliveryAddress address =
-                new DeliveryAddress(city, street, building);
+        city = input("City: ")
+        street = input("Street: ")
+        building = int(input("Building Number: "))
 
-            Shipment shipment =
-                new Shipment(code, description, weight, fee, address);
+        address = DeliveryAddress(city, street, building)
 
-            if (center.AddShipment(shipment))
-                Console.WriteLine("\nShipment added successfully.");
-            else
-                Console.WriteLine("\nDelivery Center is full.");
-        }
+        shipment = Shipment(
+            code, description, weight, fee, address
+        )
 
-        // Print All Shipments Using Indexer
-        Console.WriteLine("\n--- All Shipments ---");
+        if center.AddShipment(shipment):
+            print("\nShipment added successfully.")
+        else:
+            print("\nDelivery Center is full.")
 
-        for (int i = 0; i < 3; i++)
-        {
-            if (center[i] != null)
-            {
-                center[i].PrintShipment();
-                Console.WriteLine();
-            }
-        }
+    # Print All Shipments Using Indexer
+    print("\n--- All Shipments ---")
 
-        // Search Shipment
-        Console.Write("Enter a tracking code to search: ");
-        string searchCode = Console.ReadLine();
+    for i in range(3):
+        if center[i] is not None:
+            center[i].PrintShipment()
+            print()
 
-        bool found = false;
+    # Search Shipment
+    search_code = input("Enter a tracking code to search: ")
 
-        for (int i = 0; i < 10; i++)
-        {
-            if (center[i] != null &&
-                center[i].TrackingCode.Equals(
-                    searchCode, StringComparison.OrdinalIgnoreCase))
-            {
-                Console.WriteLine("\nShipment found:");
-                center[i].PrintShipment();
+    found = False
 
-                found = true;
-                break;
-            }
-        }
+    for i in range(10):
+        if (center[i] is not None and
+            center[i].TrackingCode.casefold() == search_code.casefold()):
 
-        if (!found)
-            Console.WriteLine("Shipment not found.");
+            print("\nShipment found:")
+            center[i].PrintShipment()
 
-        // Demonstrate DeliveryAddress Copy Behavior
-        Console.WriteLine("\n--- Address Copy Demonstration ---");
+            found = True
+            break
 
-        DeliveryAddress original =
-            new DeliveryAddress("Cairo", "Tahrir Street", 15);
+    if not found:
+        print("Shipment not found.")
 
-        DeliveryAddress copy = new DeliveryAddress(original);
+    # Demonstrate DeliveryAddress Copy Behavior
+    print("\n--- Address Copy Demonstration ---")
 
-        copy.City = "Alexandria";
-        copy.Street = "Corniche Street";
-        copy.BuildingNumber = 20;
+    original = DeliveryAddress(
+        "Cairo", "Tahrir Street", 15
+    )
 
-        Console.WriteLine("Original Address: " +
-            original.GetFullAddress());
+    copy = DeliveryAddress.copy_address(original)
 
-        Console.WriteLine("Copied Address: " +
-            copy.GetFullAddress());
+    copy.City = "Alexandria"
+    copy.Street = "Corniche Street"
+    copy.BuildingNumber = 20
 
-        Console.ReadKey();
-    }
-}
+    print("Original Address:", original.GetFullAddress())
+    print("Copied Address:", copy.GetFullAddress())
+
+
+if __name__ == "__main__":
+    main()
